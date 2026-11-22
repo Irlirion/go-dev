@@ -82,7 +82,7 @@ make build DIR=sr1/starter
 
 ### Домашнее задание 7
 
-Пишите тесты в `hm7/discount/service_test.go`. Когда понадобится Testify, добавьте зависимость командой `go get github.com/stretchr/testify@v1` из каталога `hm7/`, затем после добавления импортов выполните там же `go mod tidy`.
+Тесты находятся в `hm7/discount/service_test.go` и используют `testify/require`. Зависимости описаны в `hm7/go.mod`.
 
 Из корня репозитория запустите `make test DIR=hm7`. Для проверки покрытия и гонок из каталога `hm7/` используйте `go test -cover ./discount` и `go test -race ./...`.
 
