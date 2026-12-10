@@ -32,5 +32,10 @@ jobs:
           go tool cover -func=coverage.out | awk '/^total:/ {gsub(/%/,"",$3); if ($3+0 < 80) exit 1; found=1} END {if (!found) exit 1}'
       - run: go vet ./...
       - run: go build ./...
+      - name: Generate Swagger
+        run: |
+          make swagger
+          python3 -c 'import json; d=json.load(open("docs/swagger.json")); assert sum(len(v) for v in d["paths"].values()) == 6'
+          go build ./...
       - name: Formatting diff
         run: gofmt -d $(find . -name '*.go')

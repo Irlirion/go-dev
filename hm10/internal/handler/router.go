@@ -51,6 +51,12 @@ func NewRouter(service OrderService, logger *slog.Logger) http.Handler {
 	return r
 }
 
+// health handles the health check endpoint.
+// @Summary Health check
+// @Produce json
+// @Success 200 {object} map[string]string
+// @Failure 500 {object} errorResponse
+// @Router /health [get]
 func (h *Handler) health(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
@@ -79,6 +85,15 @@ func readID(w http.ResponseWriter, r *http.Request) (int64, bool) {
 	return id, true
 }
 
+// create handles the create order endpoint.
+// @Summary Create order
+// @Produce json
+// @Accept json
+// @Param body body order.CreateOrderInput true "Order items"
+// @Success 201 {object} order.Order
+// @Failure 400 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Router /api/v1/orders [post]
 func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	var input order.CreateOrderInput
 	if !decode(w, r, &input) { return }
@@ -86,11 +101,26 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	h.respond(w, r, 201, o, err)
 }
 
+// list handles the list orders endpoint.
+// @Summary List orders
+// @Produce json
+// @Success 200 {array} order.Order
+// @Failure 500 {object} errorResponse
+// @Router /api/v1/orders [get]
 func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 	o, err := h.service.List(r.Context())
 	h.respond(w, r, 200, o, err)
 }
 
+// get handles the get order endpoint.
+// @Summary Get order
+// @Produce json
+// @Param id path int true "Order ID"
+// @Success 200 {object} order.Order
+// @Failure 400 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Router /api/v1/orders/{id} [get]
 func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 	id, ok := readID(w, r)
 	if !ok { return }
@@ -98,6 +128,18 @@ func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 	h.respond(w, r, 200, o, err)
 }
 
+// update handles the update status endpoint.
+// @Summary Update status
+// @Produce json
+// @Accept json
+// @Param id path int true "Order ID"
+// @Param body body order.UpdateStatusInput true "New status"
+// @Success 200 {object} order.Order
+// @Failure 400 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 409 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Router /api/v1/orders/{id}/status [patch]
 func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 	id, ok := readID(w, r)
 	if !ok { return }
@@ -107,6 +149,15 @@ func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 	h.respond(w, r, 200, o, err)
 }
 
+// history handles the get status history endpoint.
+// @Summary Get status history
+// @Produce json
+// @Param id path int true "Order ID"
+// @Success 200 {array} order.StatusChange
+// @Failure 400 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Router /api/v1/orders/{id}/history [get]
 func (h *Handler) history(w http.ResponseWriter, r *http.Request) {
 	id, ok := readID(w, r)
 	if !ok { return }
