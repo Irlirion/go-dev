@@ -7,4 +7,4 @@ The command uses a pinned swaggo CLI and writes docs/swagger.json.
 Open http://localhost:8080/swagger/index.html for Swagger UI or
 http://localhost:8080/swagger/openapi.json for the raw specification.
 
-The UI loads pinned Swagger UI assets from jsDelivr; a browser with internet access is required. The JSON contract and all order endpoints work offline.
+Swagger UI assets are embedded via swaggo/files/v2. After building, the server and documentation work without internet access.

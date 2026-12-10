@@ -4,7 +4,10 @@ import (
 	"net/http"
 
 	"example.com/order-service/docs"
+	swaggerFiles "github.com/swaggo/files/v2"
 )
+
+var swaggerAssets = http.StripPrefix("/swagger/assets/", http.FileServer(http.FS(swaggerFiles.FS)))
 
 func swaggerSpec(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
@@ -15,9 +18,9 @@ func swaggerUI(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_, _ = w.Write([]byte(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Order Service API</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui.css">
+<link rel="stylesheet" href="/swagger/assets/swagger-ui.css">
 </head><body><div id="swagger-ui"></div>
-<script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+<script src="/swagger/assets/swagger-ui-bundle.js"></script>
 <script>SwaggerUIBundle({url:"/swagger/openapi.json",dom_id:"#swagger-ui"});</script>
 </body></html>`))
 }

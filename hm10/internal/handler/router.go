@@ -42,6 +42,7 @@ func NewRouter(service OrderService, logger *slog.Logger) http.Handler {
 	})
 	r.Get("/swagger/index.html", swaggerUI)
 	r.Get("/swagger/openapi.json", swaggerSpec)
+	r.Get("/swagger/assets/*", swaggerAssets.ServeHTTP)
 	r.NotFound(func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, 404, "NOT_FOUND", "route not found")
 	})
