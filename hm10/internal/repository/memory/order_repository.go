@@ -3,12 +3,13 @@ package memory
 import (
 	"context"
 	"sync"
+
 	"example.com/order-service/internal/order"
 )
 
 type OrderRepository struct {
-	mu sync.RWMutex
-	items []order.Order
+	mu     sync.RWMutex
+	items  []order.Order
 	nextID int64
 }
 

@@ -23,7 +23,7 @@ type OrderService interface {
 
 type Handler struct {
 	service OrderService
-	logger *slog.Logger
+	logger  *slog.Logger
 }
 
 func NewRouter(service OrderService, logger *slog.Logger) http.Handler {
@@ -96,7 +96,9 @@ func readID(w http.ResponseWriter, r *http.Request) (int64, bool) {
 // @Router /api/v1/orders [post]
 func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	var input order.CreateOrderInput
-	if !decode(w, r, &input) { return }
+	if !decode(w, r, &input) {
+		return
+	}
 	o, err := h.service.Create(r.Context(), input)
 	h.respond(w, r, 201, o, err)
 }
@@ -123,7 +125,9 @@ func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 // @Router /api/v1/orders/{id} [get]
 func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 	id, ok := readID(w, r)
-	if !ok { return }
+	if !ok {
+		return
+	}
 	o, err := h.service.GetByID(r.Context(), id)
 	h.respond(w, r, 200, o, err)
 }
@@ -142,9 +146,13 @@ func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 // @Router /api/v1/orders/{id}/status [patch]
 func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 	id, ok := readID(w, r)
-	if !ok { return }
+	if !ok {
+		return
+	}
 	var input order.UpdateStatusInput
-	if !decode(w, r, &input) { return }
+	if !decode(w, r, &input) {
+		return
+	}
 	o, err := h.service.UpdateStatus(r.Context(), id, input.Status)
 	h.respond(w, r, 200, o, err)
 }
@@ -160,7 +168,9 @@ func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 // @Router /api/v1/orders/{id}/history [get]
 func (h *Handler) history(w http.ResponseWriter, r *http.Request) {
 	id, ok := readID(w, r)
-	if !ok { return }
+	if !ok {
+		return
+	}
 	history, err := h.service.History(r.Context(), id)
 	h.respond(w, r, 200, history, err)
 }
@@ -185,7 +195,7 @@ func (h *Handler) respond(w http.ResponseWriter, r *http.Request, status int, va
 
 type errorResponse struct {
 	Error string `json:"error"`
-	Code string `json:"code"`
+	Code  string `json:"code"`
 }
 
 func writeError(w http.ResponseWriter, status int, code, message string) {

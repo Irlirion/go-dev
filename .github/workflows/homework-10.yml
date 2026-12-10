@@ -37,5 +37,7 @@ jobs:
           make swagger
           python3 -c 'import json; d=json.load(open("docs/swagger.json")); assert sum(len(v) for v in d["paths"].values()) == 6'
           go build ./...
-      - name: Formatting diff
-        run: gofmt -d $(find . -name '*.go')
+      - name: Check formatting
+        run: |
+          gofmt -d $(find . -name '*.go')
+          test -z "$(gofmt -l $(find . -name '*.go'))"

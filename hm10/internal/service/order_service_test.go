@@ -15,7 +15,7 @@ import (
 // fakeRepository replaces the storage dependency via order.Repository.
 type fakeRepository struct {
 	orders []order.Order
-	err error
+	err    error
 }
 
 var _ order.Repository = (*fakeRepository)(nil)
@@ -60,9 +60,9 @@ func (f *fakeRepository) Update(_ context.Context, o order.Order) (order.Order, 
 
 func TestCreate(t *testing.T) {
 	tests := []struct {
-		name string
-		items []order.Item
-		total int64
+		name    string
+		items   []order.Item
+		total   int64
 		wantErr error
 	}{
 		{"valid", []order.Item{{Name: "Keyboard", Quantity: 1, Price: 500}}, 500, nil},
@@ -103,7 +103,7 @@ func TestGetAndList(t *testing.T) {
 	f := &fakeRepository{orders: []order.Order{{ID: 1}, {ID: 2}}}
 	s := service.NewOrderService(f)
 	for _, tt := range []struct {
-		id int64
+		id  int64
 		err error
 	}{{1, nil}, {3, order.ErrOrderNotFound}} {
 		got, err := s.GetByID(ctx, tt.id)
@@ -122,8 +122,8 @@ func TestGetAndList(t *testing.T) {
 func TestTransitions(t *testing.T) {
 	statuses := []order.Status{order.StatusNew, order.StatusProcessing, order.StatusCompleted, order.StatusCancelled}
 	allowed := map[[2]order.Status]bool{
-		{order.StatusNew, order.StatusProcessing}: true,
-		{order.StatusNew, order.StatusCancelled}: true,
+		{order.StatusNew, order.StatusProcessing}:       true,
+		{order.StatusNew, order.StatusCancelled}:        true,
 		{order.StatusProcessing, order.StatusCompleted}: true,
 		{order.StatusProcessing, order.StatusCancelled}: true,
 	}

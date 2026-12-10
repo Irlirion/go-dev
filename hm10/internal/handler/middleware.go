@@ -12,6 +12,7 @@ import (
 )
 
 type requestIDKey struct{}
+
 var sequence atomic.Uint64
 
 func requestID(r *http.Request) string {
@@ -25,13 +26,17 @@ type statusWriter struct {
 }
 
 func (w *statusWriter) WriteHeader(code int) {
-	if w.status != 0 { return }
+	if w.status != 0 {
+		return
+	}
 	w.status = code
 	w.ResponseWriter.WriteHeader(code)
 }
 
 func (w *statusWriter) Write(b []byte) (int, error) {
-	if w.status == 0 { w.WriteHeader(http.StatusOK) }
+	if w.status == 0 {
+		w.WriteHeader(http.StatusOK)
+	}
 	return w.ResponseWriter.Write(b)
 }
 
@@ -45,7 +50,9 @@ func requestLoggingMiddleware(logger *slog.Logger) func(http.Handler) http.Handl
 			sw := &statusWriter{ResponseWriter: w}
 			defer func() {
 				status := sw.status
-				if status == 0 { status = http.StatusOK }
+				if status == 0 {
+					status = http.StatusOK
+				}
 				logger.Info("request", "method", r.Method, "path", r.URL.Path, "status", status,
 					"duration", time.Since(start), "request_id", id)
 			}()
@@ -57,16 +64,20 @@ func requestLoggingMiddleware(logger *slog.Logger) func(http.Handler) http.Handl
 // Buffer ordinary JSON responses so a panic never leaks a partial body.
 type bufferedWriter struct {
 	header http.Header
-	body bytes.Buffer
+	body   bytes.Buffer
 	status int
 }
 
 func (w *bufferedWriter) Header() http.Header { return w.header }
 func (w *bufferedWriter) WriteHeader(code int) {
-	if w.status == 0 { w.status = code }
+	if w.status == 0 {
+		w.status = code
+	}
 }
 func (w *bufferedWriter) Write(b []byte) (int, error) {
-	if w.status == 0 { w.status = http.StatusOK }
+	if w.status == 0 {
+		w.status = http.StatusOK
+	}
 	return w.body.Write(b)
 }
 
@@ -81,8 +92,12 @@ func recoveryMiddleware(logger *slog.Logger) func(http.Handler) http.Handler {
 				}
 			}()
 			next.ServeHTTP(b, r)
-			for k, v := range b.header { w.Header()[k] = v }
-			if b.status == 0 { b.status = http.StatusOK }
+			for k, v := range b.header {
+				w.Header()[k] = v
+			}
+			if b.status == 0 {
+				b.status = http.StatusOK
+			}
 			w.WriteHeader(b.status)
 			_, _ = w.Write(b.body.Bytes())
 		})

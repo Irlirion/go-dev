@@ -12,7 +12,7 @@ import (
 
 type OrderService struct {
 	repository order.Repository
-	mu sync.Mutex
+	mu         sync.Mutex
 }
 
 func NewOrderService(repository order.Repository) *OrderService {
